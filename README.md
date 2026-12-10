@@ -6,7 +6,7 @@ A simple web application that lets users increase or decrease a counter. The int
 
 ## Live Demo
 
-The application has not been published online. You can run it locally using the instructions below.
+Try the [live demo](https://gg-script-code.github.io/counter-app/).
 
 ## Description
 
