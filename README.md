@@ -1,64 +1,61 @@
-# 🧮 Counter App — JavaScript Project
+# Counter App — JavaScript Project
 
-A simple yet fully functional web application that simulates a counter. The user can increase or decrease the value using the **+** and **−** buttons. The entire user interface is generated dynamically via JavaScript.
+A simple web application that lets users increase or decrease a counter. The interface is created dynamically with JavaScript.
 
 ![Screenshot of the Counter App](img/screenshot.png)
 
-## 🔗 Live Demo
+## Live Demo
 
-👉 **[Try the application here](https://GG-script-code.github.io/counter-app/)**
+The application has not been published online. You can run it locally using the instructions below.
 
----
+## Description
 
-## 📖 Description
+The counter starts at `0` or restores its last valid saved value. The **+** and **−** buttons change the value by one. The value is a non-negative safe integer and is saved in `localStorage` when available. Invalid saved data or unavailable storage does not prevent the counter from working.
 
-When the user opens the page, the counter starts at `0` (or at the last saved value). Two buttons allow the user to increment or decrement the counter. The entire interface — including the title, the value display, and the buttons — is created dynamically using `document.createElement()` and `append()`. There is no hardcoded UI in the `index.html` file, as strictly requested by the project requirements.
+The interface, including its title, value display, and buttons, is created dynamically with `document.createElement()` and `append()`. The `index.html` file provides the page skeleton and loads the scripts.
 
-The counter value is persisted using the **Web Storage API** (`localStorage`), meaning the value will be restored even if the user refreshes or closes the browser.
+## Features
 
-## ✨ Features
+- **Increment / Decrement**: Change the counter using the buttons, with a brief visual response. Decrementing at zero gives a subtle limit response.
+- **Limits**: The value cannot go below `0` or above `Number.MAX_SAFE_INTEGER`.
+- **Persistence**: Valid counter values are restored from `localStorage` after reload.
+- **Themes**: Dark is the default. The accessible theme button switches between dark and light and remembers the choice when storage is available.
+- **Accessibility**: Buttons have accessible names, the theme button exposes its state, and the value uses `aria-live`. Motion is reduced when the system preference requests it.
+- **Responsive layout**: The card adapts to narrow screens and buttons show a visible keyboard focus state.
 
-- **Increment / Decrement**: Increase or decrease the counter by 1 with the `+` and `−` buttons.
-- **Dynamic UI**: 100% of the DOM elements are created via JavaScript (`document.createElement`, `append`).
-- **Minimum Limit**: The counter cannot go below `0`. If the user tries, a visual error feedback is shown.
-- **Reset Button**: Quickly set the counter back to zero (extra feature).
-- **Persistence**: The value is saved in `localStorage` and survives page reloads.
-- **Accessibility**: Includes `aria-live` and `aria-label` attributes for screen readers.
-- **Responsive & Modern Design**: Built with Flexbox and CSS transitions.
+## Technologies Used
 
-## 🛠️ Technologies Used
+- **HTML5**: Minimal page skeleton with the `#app` container.
+- **CSS3**: Responsive layout, styling, and focus states.
+- **JavaScript (ES6+)**: Dynamic DOM creation, event handling, counter logic, and the Web Storage API.
 
-- **HTML5**: Minimal skeleton (only a `<main id="app">` container).
-- **CSS3**: Flexbox, transitions, custom properties, responsive layout.
-- **JavaScript (ES6+)**: 
-  - Variables (`let`, `const`), functions, and arrow functions.
-  - **DOM Manipulation**: `createElement`, `append`, `textContent`, `classList`.
-  - **Events**: `addEventListener`, `DOMContentLoaded`, and **Event Delegation** pattern.
-  - **Web Storage API**: `localStorage` for data persistence.
-  - **Timing API**: `setTimeout` for the visual feedback animation.
+No libraries or frameworks are used.
 
-> **No libraries or frameworks** (no jQuery, React, Vue, Angular) were used. The project is built entirely with pure JavaScript.
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 counter-app/
-├── index.html          # Minimal HTML skeleton
+├── index.html          # Page skeleton and script loading
 ├── css/
-│   └── style.css       # Styling and layout
+│   └── style.css       # Responsive layout and visual styles
 ├── js/
-│   ├── counter.js      # Core logic (state, operations, storage)
-│   ├── ui.js           # Dynamic DOM creation and event wiring
-│   └── main.js         # Entry point (connects UI and Counter)
+│   ├── counter.js      # Counter state, operations, and persistence
+│   ├── ui.js           # Dynamic interface and button events
+│   └── main.js         # Application initialization
 ├── img/
 │   ├── favicon.ico     # Browser tab icon
 │   └── screenshot.png  # App screenshot for the README
 └── README.md
 ```
 
-## 🚀 How to Run Locally
+## How to Run Locally
 
-1. Clone the repository:
-```bash
-   git clone https://github.com/GG-script-code/counter-app.git
+Run the project through a local web server to use `localStorage` reliably. From the project folder, start Python's built-in server:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
 ```
+
+Then open <http://127.0.0.1:8000> in a browser. Keep the server running while using the counter. Opening `index.html` directly with `file://` does not guarantee `localStorage` behavior; if storage is unavailable or a read/write fails, the counter continues in memory. Persistence across reloads is available when the browser permits storage for the local server origin.
+
+The project source is also available on [GitHub](https://github.com/GG-script-code/counter-app).

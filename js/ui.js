@@ -1,145 +1,99 @@
-/**
- * ui.js
- * Handles ONLY the creation and updating of the DOM elements.
- * Uses document.createElement, append, textContent, and classList,
- * following the best practices taught in the course.
- */
-
 "use strict";
 
-// --- DOM Elements References ---
 let valueDisplay;
-let incrementBtn;
-let decrementBtn;
-let resetBtn;
+let themeButton;
 
-/**
- * Helper function to create an HTML element with optional classes and text.
- * @param {string} tag - The HTML tag name.
- * @param {string} className - The CSS class(es) to add.
- * @param {string} text - The text content.
- * @returns {HTMLElement}
- */
+const THEME_STORAGE_KEY = "counter-theme";
+
 function createElement(tag, className = "", text = "") {
   const element = document.createElement(tag);
-  if (className) {
-    element.className = className;
-  }
-  if (text) {
-    element.textContent = text;
-  }
+  if (className) element.className = className;
+  if (text) element.textContent = text;
   return element;
 }
 
-/**
- * Builds the entire UI dynamically inside the given container.
- * @param {HTMLElement} container - The parent element (main#app).
- */
-function createInterface(container) {
-  // 1. Main Section
-  const section = createElement("section", "counter");
-  section.setAttribute("aria-label", "Counter Application");
+function getSavedTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+  } catch (error) {
+    return "dark";
+  }
+}
 
-  // 2. Title
+function applyTheme(theme, persist = true) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute("aria-pressed", String(theme === "light"));
+  themeButton.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
+  themeButton.textContent = theme === "dark" ? "Light theme" : "Dark theme";
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (error) {
+      // The selected theme remains active for this page session.
+    }
+  }
+}
+
+function createInterface(container) {
+  const section = createElement("section", "counter");
+  section.setAttribute("aria-label", "Counter application");
+
   const title = createElement("h1", "counter__title", "Counter");
   section.append(title);
 
-  // 3. Value Display
+  themeButton = createElement("button", "theme-toggle", "Light theme");
+  themeButton.type = "button";
+  themeButton.setAttribute("aria-label", "Switch to light theme");
+  themeButton.setAttribute("aria-pressed", "false");
+  section.append(themeButton);
+
   valueDisplay = createElement("div", "counter__value", "0");
   valueDisplay.setAttribute("aria-live", "polite");
   section.append(valueDisplay);
 
-  // 4. Controls Container
   const controls = createElement("div", "counter__controls");
-
-  // 4a. Decrement Button
-  decrementBtn = createElement("button", "btn btn--decrement", "−");
-  decrementBtn.setAttribute("type", "button");
+  const decrementBtn = createElement("button", "btn btn--decrement", "−");
+  decrementBtn.type = "button";
   decrementBtn.setAttribute("aria-label", "Decrease value");
+  decrementBtn.dataset.action = "decrement";
 
-  // 4b. Increment Button
-  incrementBtn = createElement("button", "btn btn--increment", "+");
-  incrementBtn.setAttribute("type", "button");
+  const incrementBtn = createElement("button", "btn btn--increment", "+");
+  incrementBtn.type = "button";
   incrementBtn.setAttribute("aria-label", "Increase value");
+  incrementBtn.dataset.action = "increment";
 
-  // Append buttons to controls container
-  controls.append(decrementBtn);
-  controls.append(incrementBtn);
+  controls.append(decrementBtn, incrementBtn);
   section.append(controls);
-
-  // 5. Reset Button
-  resetBtn = createElement("button", "btn btn--reset", "Reset");
-  resetBtn.setAttribute("type", "button");
-  resetBtn.setAttribute("aria-label", "Reset value to zero");
-  section.append(resetBtn);
-
-  // 6. Keyboard Shortcuts Hint (Extra feature)
-  const hint = createElement("p", "counter__hint", "Tip: use + or - keys");
-  section.append(hint);
-
-  // 7. Append the whole section to the main container (#app)
   container.append(section);
+  applyTheme(getSavedTheme(), false);
 }
 
-/**
- * Updates the display with the new value.
- * Changes the color dynamically based on the value (Extra feature).
- * @param {number} value - The new counter value.
- */
 function updateDisplay(value) {
+  const previous = Number(valueDisplay.textContent);
   valueDisplay.textContent = value;
-  
-  // Dynamic color personalization
-  if (value === 0) {
-    valueDisplay.style.color = "#38bdf8"; // Default blue
-  } else if (value > 0 && value < 10) {
-    valueDisplay.style.color = "#22c55e"; // Green for positive
-  } else if (value >= 10) {
-    valueDisplay.style.color = "#eab308"; // Gold for high numbers
+  valueDisplay.classList.remove("counter__value--increase", "counter__value--decrease", "counter__value--limit");
+  if (value !== previous) {
+    void valueDisplay.offsetWidth;
+    valueDisplay.classList.add(value > previous ? "counter__value--increase" : "counter__value--decrease");
   }
 }
 
-/**
- * Shows a brief visual error feedback on the display.
- * Used when the user tries to go below the minimum limit (0).
- */
 function showMinimumFeedback() {
-  valueDisplay.classList.add("counter__value--error");
-  
-  // Remove the class after 300ms using setTimeout
-  setTimeout(function () {
-    valueDisplay.classList.remove("counter__value--error");
-  }, 300);
+  valueDisplay.classList.remove("counter__value--limit");
+  void valueDisplay.offsetWidth;
+  valueDisplay.classList.add("counter__value--limit");
 }
 
-/**
- * Connects the buttons to their respective actions using Event Delegation.
- * @param {{onIncrement: Function, onDecrement: Function, onReset: Function}} actions
- */
 function connectEvents(actions) {
-  const controlsContainer = incrementBtn.parentElement;
+  const controls = document.querySelector(".counter__controls");
+  controls.addEventListener("click", function (event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button || !controls.contains(button)) return;
 
-  // Event Delegation: one listener for multiple buttons
-  controlsContainer.addEventListener("click", function (event) {
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    if (button.getAttribute("aria-label") === "Increase value") {
-      actions.onIncrement();
-    } else if (button.getAttribute("aria-label") === "Decrease value") {
-      actions.onDecrement();
-    }
+    if (button.dataset.action === "increment") actions.onIncrement();
+    if (button.dataset.action === "decrement" && !actions.onDecrement()) showMinimumFeedback();
   });
-
-  // Reset button is outside the controls container
-  resetBtn.addEventListener("click", actions.onReset);
-
-  // Keyboard Support (Extra feature)
-  document.addEventListener("keydown", function (event) {
-    if (event.key === "+" || event.key === "ArrowUp") {
-      actions.onIncrement();
-    } else if (event.key === "-" || event.key === "ArrowDown") {
-      actions.onDecrement();
-    }
+  themeButton.addEventListener("click", function () {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 }
