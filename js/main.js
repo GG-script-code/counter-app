@@ -8,6 +8,7 @@ function startApplication() {
   connectEvents({
     onIncrement: increment,
     onDecrement: decrement,
+    onReset: resetCounter,
   });
   subscribe(updateDisplay);
   initializeCounter();

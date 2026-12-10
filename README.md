@@ -1,6 +1,6 @@
 # Counter App — JavaScript Project
 
-A simple web application that lets users increase or decrease a counter. The interface is created dynamically with JavaScript.
+A simple web application that lets users increase, decrease, or reset a counter. The interface is created dynamically with JavaScript.
 
 ![Screenshot of the Counter App](img/screenshot.png)
 
@@ -10,13 +10,14 @@ Try the [live demo](https://gg-script-code.github.io/counter-app/).
 
 ## Description
 
-The counter starts at `0` or restores its last valid saved value. The **+** and **−** buttons change the value by one. The value is a non-negative safe integer and is saved in `localStorage` when available. Invalid saved data or unavailable storage does not prevent the counter from working.
+The counter starts at `0` or restores its last valid saved value. The **+** and **−** buttons change the value by one, and **Reset** returns it to `0`. The value is a non-negative safe integer and is saved in `localStorage` when available. Invalid saved data or unavailable storage does not prevent the counter from working.
 
 The interface, including its title, value display, and buttons, is created dynamically with `document.createElement()` and `append()`. The `index.html` file provides the page skeleton and loads the scripts.
 
 ## Features
 
 - **Increment / Decrement**: Change the counter using the buttons, with a brief visual response. Decrementing at zero gives a subtle limit response.
+- **Reset**: Return the counter to `0` and save the value when storage is available.
 - **Limits**: The value cannot go below `0` or above `Number.MAX_SAFE_INTEGER`.
 - **Persistence**: Valid counter values are restored from `localStorage` after reload.
 - **Themes**: Dark is the default. The accessible theme button switches between dark and light and remembers the choice when storage is available.

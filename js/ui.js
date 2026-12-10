@@ -62,7 +62,12 @@ function createInterface(container) {
   incrementBtn.setAttribute("aria-label", "Increase value");
   incrementBtn.dataset.action = "increment";
 
-  controls.append(decrementBtn, incrementBtn);
+  const resetBtn = createElement("button", "btn btn--reset", "Reset");
+  resetBtn.type = "button";
+  resetBtn.setAttribute("aria-label", "Reset counter to zero");
+  resetBtn.dataset.action = "reset";
+
+  controls.append(decrementBtn, resetBtn, incrementBtn);
   section.append(controls);
   container.append(section);
   applyTheme(getSavedTheme(), false);
@@ -92,6 +97,7 @@ function connectEvents(actions) {
 
     if (button.dataset.action === "increment") actions.onIncrement();
     if (button.dataset.action === "decrement" && !actions.onDecrement()) showMinimumFeedback();
+    if (button.dataset.action === "reset") actions.onReset();
   });
   themeButton.addEventListener("click", function () {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");

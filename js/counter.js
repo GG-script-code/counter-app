@@ -49,6 +49,12 @@ function decrement() {
   return true;
 }
 
+function resetCounter() {
+  currentValue = 0;
+  saveToStorage();
+  notifyListeners();
+}
+
 function subscribe(callback) {
   if (typeof callback === "function") listeners.push(callback);
 }
